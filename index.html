@@ -11,25 +11,89 @@
       box-sizing: border-box;
     }
 
+    /* ─── Themes ─────────────────────────────────────────────────────────────── */
+    :root {
+      --bg:          #f5f5f0;
+      --card-bg:     #ffffff;
+      --text:        #1a1a1a;
+      --text-soft:   #555;
+      --text-muted:  #aaa;
+      --text-hint:   #ccc;
+      --btn-primary-bg:    #1a1a1a;
+      --btn-primary-color: #ffffff;
+      --btn-primary-hover: #333;
+      --btn-secondary-bg:    #f0f0eb;
+      --btn-secondary-color: #1a1a1a;
+      --btn-secondary-hover: #e5e5e0;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .dark {
+      --bg:          #141414;
+      --card-bg:     #1f1f1f;
+      --text:        #f0f0eb;
+      --text-soft:   #999;
+      --text-muted:  #555;
+      --text-hint:   #444;
+      --btn-primary-bg:    #f0f0eb;
+      --btn-primary-color: #1a1a1a;
+      --btn-primary-hover: #ddddd8;
+      --btn-secondary-bg:    #2a2a2a;
+      --btn-secondary-color: #f0f0eb;
+      --btn-secondary-hover: #333;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #f5f5f0;
+      background: var(--bg);
       display: flex;
       align-items: center;
       justify-content: center;
       min-height: 100vh;
-      color: #1a1a1a;
+      color: var(--text);
+      transition: background 0.3s ease;
     }
 
     .card {
-      background: #ffffff;
+      background: var(--card-bg);
       border-radius: 24px;
       padding: 56px 64px;
       text-align: center;
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      box-shadow: var(--shadow);
       width: 380px;
       position: relative;
       overflow: hidden;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* ─── Theme toggle ───────────────────────────────────────────────────────── */
+    .theme-toggle {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      background: var(--btn-secondary-bg);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+      transition: background 0.3s ease;
+    }
+
+    .theme-option {
+      font-size: 14px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      line-height: 1;
+      transition: background 0.2s ease;
+    }
+
+    .theme-option.active {
+      background: var(--card-bg);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
     }
 
     /* Toast notification */
@@ -92,7 +156,7 @@
     .mode-phrase {
       font-size: 15px;
       font-weight: 400;
-      color: #555;
+      color: var(--text-soft);
       margin-bottom: 32px;
       min-height: 44px;
       line-height: 1.4;
@@ -137,45 +201,49 @@
     }
 
     .btn-primary {
-      background: #1a1a1a;
-      color: #fff;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-color);
       padding: 12px 28px;
     }
 
     .btn-primary:hover {
-      background: #333;
+      background: var(--btn-primary-hover);
     }
 
     .btn-secondary {
-      background: #f0f0eb;
-      color: #1a1a1a;
+      background: var(--btn-secondary-bg);
+      color: var(--btn-secondary-color);
       padding: 12px 20px;
     }
 
     .btn-secondary:hover {
-      background: #e5e5e0;
+      background: var(--btn-secondary-hover);
     }
 
     .sessions {
       font-size: 13px;
-      color: #aaa;
+      color: var(--text-muted);
     }
 
     .sessions span {
-      color: #1a1a1a;
+      color: var(--text);
       font-weight: 600;
     }
 
     .hint {
       margin-top: 12px;
       font-size: 11px;
-      color: #ccc;
+      color: var(--text-hint);
     }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="toast" id="toast"></div>
+    <div class="theme-toggle">
+      <button class="theme-option active" id="btnLight" onclick="setTheme('light')">☀️</button>
+      <button class="theme-option" id="btnDark" onclick="setTheme('dark')">🌙</button>
+    </div>
     <div class="test-badge" id="testBadge">TEST MODE</div>
     <div class="mode-icon" id="modeIcon">🧠</div>
     <div class="mode-phrase" id="modePhrase">You've got this 💪</div>
@@ -387,7 +455,25 @@
       }
     });
 
+    // ─── Theme ────────────────────────────────────────────────────────────────
+    const btnLight = document.getElementById('btnLight');
+    const btnDark  = document.getElementById('btnDark');
+
+    function setTheme(theme) {
+      const isDark = theme === 'dark';
+      document.body.classList.toggle('dark', isDark);
+      btnLight.classList.toggle('active', !isDark);
+      btnDark.classList.toggle('active', isDark);
+      localStorage.setItem('theme', theme);
+    }
+
+    function loadTheme() {
+      const saved = localStorage.getItem('theme') || 'light';
+      setTheme(saved);
+    }
+
     // ─── Init ─────────────────────────────────────────────────────────────────
+    loadTheme();
     loadState();
     sessionCount.textContent = sessions;
     modeIcon.textContent     = isWork ? '🧠' : '☕';
